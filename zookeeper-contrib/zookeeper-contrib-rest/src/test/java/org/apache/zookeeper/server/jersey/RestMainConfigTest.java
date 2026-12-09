@@ -19,11 +19,14 @@
 package org.apache.zookeeper.server.jersey;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.Files;
 
 import org.apache.zookeeper.server.jersey.cfg.RestCfg;
@@ -50,5 +53,28 @@ public class RestMainConfigTest {
     public void testMissingConfigFileFailsFast() {
         assertThrows(FileNotFoundException.class,
                 () -> RestMain.loadConfig(new String[] {"/no/such/rest.properties"}));
+    }
+
+    @Test
+    public void testAbsoluteKeyStorePathSkipsClasspath(@TempDir File tempDir) throws Exception {
+        File file = Files.createFile(new File(tempDir, "cluster.jks").toPath()).toFile();
+        ClassLoader loader = new ClassLoader(null) {
+            @Override
+            public URL getResource(String name) {
+                throw new AssertionError("Unexpected classpath lookup for " + name);
+            }
+        };
+        assertEquals(file, RestMain.resolveKeyStore(file.getAbsolutePath(), loader));
+    }
+
+    @Test
+    public void testDefaultKeyStoreFromClasspath(@TempDir File tempDir) throws Exception {
+        File keys = new File(tempDir, "keys");
+        Files.createDirectory(keys.toPath());
+        File file = Files.createFile(new File(keys, "rest.jks").toPath()).toFile();
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {tempDir.toURI().toURL()}, null)) {
+            assertEquals(file, RestMain.resolveKeyStore("keys/rest.jks", loader));
+            assertNull(RestMain.resolveKeyStore("keys/missing.jks", loader));
+        }
     }
 }

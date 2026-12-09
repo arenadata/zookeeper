@@ -83,14 +83,13 @@ public class RestMain {
            String jksPassword = cfg.getJKSPassword();
 
            SSLConfig sslConfig = new SSLConfig();
-           URL resource = getClass().getClassLoader().getResource(jks);
-           if (resource == null) {
-               LOG.error("Unable to find the keystore file: " + jks);
-               System.exit(2);
-           }
            try {
-               sslConfig.setKeyStoreFile(new File(resource.toURI())
-                       .getAbsolutePath());
+               File jksFile = resolveKeyStore(jks, getClass().getClassLoader());
+               if (jksFile == null) {
+                   LOG.error("Unable to find the keystore file: " + jks);
+                   System.exit(2);
+               }
+               sslConfig.setKeyStoreFile(jksFile.getAbsolutePath());
            } catch (URISyntaxException e1) {
                LOG.error("Unable to load keystore: " + jks, e1);
                System.exit(2);
@@ -100,6 +99,15 @@ public class RestMain {
        }
 
        gws.start();
+   }
+
+   static File resolveKeyStore(String jks, ClassLoader loader) throws URISyntaxException {
+       File file = new File(jks);
+       if (file.isFile()) {
+           return file;
+       }
+       URL resource = loader.getResource(jks);
+       return resource == null ? null : new File(resource.toURI());
    }
 
    public void stop() {
