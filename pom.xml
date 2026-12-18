@@ -31,7 +31,7 @@
   <artifactId>parent</artifactId>
   <packaging>pom</packaging>
   <!-- to change version: mvn -B release:update-versions -DdevelopmentVersion=3.6.0-SNAPSHOT -->
-  <version>3.9.5.3-4.5.0-3</version>
+  <version>3.9.5.4-4.6.0-0-SNAPSHOT</version>
   <name>Apache ZooKeeper</name>
   <description>
     ZooKeeper is a centralized service for maintaining configuration information, naming,
@@ -573,9 +573,9 @@
     <jackson.version>2.18.11</jackson.version>
     <jline.version>3.30.16</jline.version>
     <snappy.version>1.1.10.12</snappy.version>
-    <kerby.version>2.0.0</kerby.version>
+    <kerby.version>2.1.2</kerby.version>
     <nimbus-jose-jwt.version>9.47</nimbus-jose-jwt.version>
-    <bouncycastle.version>1.79</bouncycastle.version>
+    <bouncycastle.version>1.86</bouncycastle.version>
     <commons-collections.version>4.4</commons-collections.version>
     <dropwizard.version>4.1.12.1</dropwizard.version>
     <spotbugsannotations.version>4.0.2</spotbugsannotations.version>
@@ -766,8 +766,18 @@
       </dependency>
       <dependency>
         <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-core</artifactId>
+        <version>${jackson.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
         <artifactId>jackson-databind</artifactId>
         <version>${jackson.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.jline</groupId>
+        <artifactId>jline</artifactId>
+        <version>${jline.version}</version>
       </dependency>
       <dependency>
         <groupId>org.jline</groupId>

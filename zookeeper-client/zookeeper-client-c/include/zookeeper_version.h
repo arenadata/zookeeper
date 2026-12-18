@@ -22,7 +22,7 @@
 extern "C" {
 #endif
 
-#define ZOO_VERSION "3.9.5.3-4.5.0-3"
+#define ZOO_VERSION "3.9.5.4-4.6.0-0-SNAPSHOT"
 
 #ifdef __cplusplus
 }
